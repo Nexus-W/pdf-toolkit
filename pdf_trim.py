@@ -137,13 +137,29 @@ def detect_encrypted(files):
     return out
 
 
+def normalize_password(pw: str) -> str:
+    """把全角 ASCII（０-９、Ａ-Ｚ、：等）转成半角。
+    中文输入法下打数字很容易出全角，看起来一样但字节不同。"""
+    out = []
+    for ch in pw:
+        code = ord(ch)
+        if 0xFF01 <= code <= 0xFF5E:
+            out.append(chr(code - 0xFEE0))
+        elif code == 0x3000:
+            out.append(" ")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def ask_password(sample):
     """交互询问密码，并用第一个加密文件当场验证，最多试 3 次。
+       每次输入会先按原样验证，再尝试全角转半角。
        直接回车 = 不提供密码，加密的文件会被跳过。"""
     from pypdf import PdfReader
     for _ in range(3):
         if sys.stdin and sys.stdin.isatty():
-            print("请输入打开密码（输入时不会显示，输完回车；直接回车=跳过加密文件）：", end="", flush=True)
+            print("请输入打开密码（输入时不会显示；直接回车=跳过加密文件；建议英文输入法）：", end="", flush=True)
             try:
                 pw = getpass("")
             except Exception:
@@ -152,15 +168,26 @@ def ask_password(sample):
             pw = input("请输入打开密码（直接回车=跳过加密文件）：")
         if not pw:
             return None
-        try:
-            probe = PdfReader(str(sample))
-            if probe.decrypt(pw):
-                print("密码正确\n")
-                return pw
-        except Exception as e:
-            print(f"验证时出错：{e}")
-            return pw
-        print(f"密码不对，请重试（本次收到 {len(pw)} 个字符）")
+
+        candidates = [pw]
+        alt = normalize_password(pw)
+        if alt != pw:
+            candidates.append(alt)
+
+        for cand in candidates:
+            try:
+                probe = PdfReader(str(sample))
+                if probe.decrypt(cand):
+                    if cand != pw:
+                        print("（检测到全角字符，已自动转成半角）")
+                    print("密码正确\n")
+                    return cand
+            except Exception as e:
+                print(f"验证时出错：{e}")
+                return cand
+
+        hint = "（已尝试全角转半角）" if alt != pw else ""
+        print(f"密码不对{hint}，请重试（本次收到 {len(pw)} 个字符）")
     return None
 
 

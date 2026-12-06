@@ -51,8 +51,10 @@ whole batch:
 - **Nothing is echoed while you type** — this is intentional, not a freeze
 - The password is verified against the first encrypted file, up to 3 attempts
 - Press Enter with no input to skip encrypted files
-- On failure the prompt reports how many characters it received, which helps spot
-  full-width / pasted characters
+- **Full-width digits typed with a Chinese IME (`１２３４`) are converted to half-width
+  automatically** — they look identical to `1234` but have completely different bytes,
+  and this is the most common reason a "correct" password gets rejected
+- On failure the prompt reports how many characters it received
 
 > Console messages are in Simplified Chinese. Edit the strings if you need another language.
 
