@@ -1,5 +1,7 @@
 # PDF Toolkit
 
+**Version 1.1** · 2026-12-06
+
 Two small command-line tools for working with password-protected PDFs on Windows.
 
 - **Unlock** — decrypt PDFs with a shared password and save password-free copies
@@ -112,6 +114,38 @@ Edit `set "PY="` inside the `.bat` to hard-code a path.
   produces `'xx' is not recognized as an internal command`.
 - `pypdf` logging is raised to `ERROR` so that hundreds of
   `Ignoring wrong pointing object` warnings do not bury the progress output.
+
+## Changelog
+
+### v1.1 — 2026-12-06
+
+**Fixed**
+
+- Passwords typed with a Chinese IME were rejected even when correct.
+  Full-width digits (`１２３４`) render almost identically to half-width (`1234`)
+  but have different UTF-8 bytes, so `pypdf` derived a wrong RC4 key.
+
+**Changed**
+
+- The password prompt now tries the raw input first, then a half-width
+  transliteration, and reports which one matched.
+- Prompt hints to switch to an English IME before typing.
+- Both READMEs (EN / ZH) document the pitfall and the auto-conversion.
+
+**Tested**
+
+- Half-width password + half-width input → passes directly.
+- Half-width password + full-width input → auto-converted, passes.
+- Full-width password + full-width input → passes without conversion.
+
+### v1.0 — 2026-12-06
+
+Initial release.
+
+- `pdf_unlock.py` — batch decrypt with one shared password
+- `pdf_trim.py` — batch remove pages (default: the first page)
+- Windows `.bat` launchers that locate Python without PATH setup
+- Accepts a single file or a whole folder; never overwrites originals
 
 ## License
 
