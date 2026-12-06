@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Processing output
+输出/
+
+# Don't commit sample/user PDFs by accident
+*.pdf
+
+# Local-only working files (contain machine-specific paths)
+AGENTS.md
+MEMORY.md
+使用说明.txt
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
